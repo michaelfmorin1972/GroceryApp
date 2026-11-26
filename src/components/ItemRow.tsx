@@ -8,9 +8,11 @@ type Props = {
   sectionText?: string;
   onToggle: () => void;
   onEdit: () => void;
+  onNote: () => void;
 };
 
-export function ItemRow({ item, sectionText, onToggle, onEdit }: Props) {
+export function ItemRow({ item, sectionText, onToggle, onEdit, onNote }: Props) {
+  const hasNote = !!item.note?.trim();
   return (
     <View style={styles.row}>
       <Pressable onPress={onToggle} hitSlop={10} style={[styles.box, item.checked && styles.boxOn]}>
@@ -22,6 +24,9 @@ export function ItemRow({ item, sectionText, onToggle, onEdit }: Props) {
           {item.qty > 1 && <Text style={styles.qty}>  ×{item.qty}</Text>}
         </Text>
         {sectionText !== undefined && <Text style={styles.section}>{sectionText}</Text>}
+      </Pressable>
+      <Pressable onPress={onNote} hitSlop={10} accessibilityRole="button" accessibilityLabel={hasNote ? 'Edit note' : 'Add note'}>
+        <Text style={[styles.noteLink, hasNote && styles.noteLinkOn]}>{hasNote ? '*Note' : 'Note'}</Text>
       </Pressable>
     </View>
   );
@@ -54,4 +59,6 @@ const styles = StyleSheet.create({
   nameChecked: { color: colors.muted, textDecorationLine: 'line-through' },
   qty: { color: colors.muted, fontSize: 15 },
   section: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  noteLink: { fontSize: 14, color: colors.muted },
+  noteLinkOn: { color: colors.primary, fontWeight: '700' },
 });

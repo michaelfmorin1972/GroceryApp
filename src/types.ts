@@ -5,7 +5,11 @@ export type Item = {
   qty: number;
   checked: boolean;
   createdAt: number;
+  /** Optional free-text note (up to NOTE_MAX characters). Missing or '' means no note. */
+  note?: string;
 };
+
+export const NOTE_MAX = 255;
 
 /** Remembered info about items added to a list before (suggestions + section memory). */
 export type KnownItem = {

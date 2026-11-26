@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AddItemBar } from '@/components/AddItemBar';
 import { ItemEditor } from '@/components/ItemEditor';
 import { ItemRow } from '@/components/ItemRow';
+import { NoteSheet } from '@/components/NoteSheet';
 import { SectionManager } from '@/components/SectionManager';
 import { useHousehold } from '@/household';
 import { colors } from '@/theme';
@@ -29,6 +30,7 @@ export default function ListScreen() {
   const { ready, syncError } = useHousehold();
   const store = useListStore(id);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [noteId, setNoteId] = useState<string | null>(null);
   const [sectionsOpen, setSectionsOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -76,6 +78,7 @@ export default function ListScreen() {
   }
 
   const editingItem = store.items.find((i) => i.id === editingId) ?? null;
+  const noteItem = store.items.find((i) => i.id === noteId) ?? null;
   const remaining = store.items.filter((i) => !i.checked).length;
   const checkedCount = store.items.length - remaining;
   const isGrouped = store.viewMode === 'sections';
@@ -86,6 +89,7 @@ export default function ListScreen() {
       sectionText={isGrouped ? undefined : item.section && sections.includes(item.section) ? item.section : noSection}
       onToggle={() => store.toggleItem(item.id)}
       onEdit={() => setEditingId(item.id)}
+      onNote={() => setNoteId(item.id)}
     />
   );
 
@@ -203,6 +207,14 @@ export default function ListScreen() {
         }}
         onDelete={() => editingItem && store.removeItem(editingItem.id)}
         onAddSection={store.addSection}
+      />
+      <NoteSheet
+        key={`note-${noteId ?? 'none'}`}
+        item={noteItem}
+        onClose={() => setNoteId(null)}
+        onSave={(note) => {
+          if (noteItem) store.updateItem(noteItem.id, { note });
+        }}
       />
       <SectionManager
         visible={sectionsOpen}
